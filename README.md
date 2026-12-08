@@ -204,13 +204,6 @@ Illustrative emissions test: 1,000 litres of diesel × 2.68 kg CO₂e/litre = 2,
 - Human approval and audit workflows.
 - Docker-based deployment.
 
-## Author
-
-Keshika D 
-Artificial Intelligence and Data Science  
-St. Joseph's College of Engineering  
-2027 Batch
 
 
 
-Developed as an individual internship assignment for Impactree Data Technologies Pvt. Ltd.
