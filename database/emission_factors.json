@@ -1,0 +1,15 @@
+[
+    {
+        "factor_id": "a844edad-6a9b-4fde-a05c-48b496636267",
+        "activity": "Diesel consumption",
+        "scope": "Scope 1",
+        "method": null,
+        "value": 2.68,
+        "unit": "kg CO2e/litres",
+        "valid_from": "2024-01-01",
+        "valid_to": "2025-03-31",
+        "source_name": "Illustrative test factor",
+        "source_reference": "Local calculation test only",
+        "version": "test-v1"
+    }
+]

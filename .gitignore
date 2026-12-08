@@ -1,0 +1,10 @@
+.env
+project.env
+uploads/
+__pycache__/
+*.pyc
+database/rag_store/
+venv/
+.venv/
+
+conflict_test.xlsx
