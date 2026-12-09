@@ -190,3 +190,9 @@ pre.report { font-family: inherit; font-size: .95rem; background: var(--white); 
   .grid { grid-template-columns: 1fr; }
   .grid .span2 { grid-column: auto; }
 }
+
+.report-doc { border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; background: var(--white); }
+.report-doc h2 { color: var(--green-900); margin: 0 0 8px; }
+.report-doc h3 { color: var(--green-700); margin: 20px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.report-doc p { margin: 6px 0; }
+.report-doc ul { margin: 6px 0; padding-left: 22px; }
