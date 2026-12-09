@@ -39,6 +39,9 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 # Store evidence during application runtime
 document_evidence = []
+calculation_results = []
+compliance_results = []
+verification_conflicts = []
 
 
 # Register all 12 agents
@@ -242,7 +245,6 @@ def rag_search(
     # --------------------------------------------------
 # COMPLIANCE CHECK
 # --------------------------------------------------
-
 @app.post("/compliance/check")
 def compliance_check(request: QuestionnaireRequest):
 
@@ -258,6 +260,7 @@ def compliance_check(request: QuestionnaireRequest):
             evidence_records=document_evidence
         )
 
+        compliance_results.append(result)
         return result
 
     except Exception as error:
@@ -265,7 +268,9 @@ def compliance_check(request: QuestionnaireRequest):
             status_code=500,
             detail=f"Compliance check failed: {str(error)}"
         )
-    
+
+
+# --------------------------------------------------
 # ESG EVIDENCE VERIFICATION
 # --------------------------------------------------
 
@@ -280,6 +285,8 @@ def verify_uploaded_evidence():
 
     try:
         result = run_verification(document_evidence)
+
+        verification_conflicts[:] = result.get("conflicts", [])
         return result
 
     except Exception as error:
@@ -322,6 +329,7 @@ def calculate_emissions_endpoint(request: CalculationRequest):
             duration_ms=round(duration, 2)
         )
 
+        calculation_results.append(result)
         return result
 
     except Exception as error:
@@ -344,8 +352,6 @@ def calculate_emissions_endpoint(request: CalculationRequest):
             status_code=400,
             detail=str(error)
         )
-
-
 # --------------------------------------------------
 # EMISSION FACTOR REGISTRY
 # --------------------------------------------------
@@ -406,7 +412,6 @@ def calculate_with_registered_factor(request: dict):
 
         registry.update_status(agent_name, "running")
 
-        
         factor = find_applicable_factor(
             activity=activity_data["activity"],
             scope=activity_data["scope"],
@@ -415,7 +420,6 @@ def calculate_with_registered_factor(request: dict):
             method=method
         )
 
-        
         result = calculate_emissions(
             activity_data=activity_data,
             emission_factor=factor
@@ -435,6 +439,7 @@ def calculate_with_registered_factor(request: dict):
             duration_ms=round(duration, 2)
         )
 
+        calculation_results.append(result)
         return result
 
     except Exception as error:
@@ -455,11 +460,16 @@ def calculate_with_registered_factor(request: dict):
             status_code=400,
             detail=str(error)
         )
+
+
 @app.get("/reports/generate")
 def generate_report():
     try:
         return run_report_generation(
-            evidence_records=document_evidence
+            evidence_records=document_evidence,
+            calculations=calculation_results,
+            compliance_results=compliance_results,
+            conflicts=verification_conflicts
         )
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
