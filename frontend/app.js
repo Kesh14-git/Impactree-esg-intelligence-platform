@@ -436,10 +436,31 @@ $("verify-btn").addEventListener("click", async () => {
 });
 
 /* ------------------------------------------------------------------ */
+/*/* ------------------------------------------------------------------ */
 /* Report: GET /reports/generate                                       */
 /* ------------------------------------------------------------------ */
 
 let reportText = "";
+
+function renderMarkdown(md) {
+  const lines = esc(md).split("\n");
+  let html = "";
+  let inList = false;
+  const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { closeList(); continue; }
+    if (line.startsWith("## ")) { closeList(); html += `<h3>${line.slice(3)}</h3>`; }
+    else if (line.startsWith("# ")) { closeList(); html += `<h2>${line.slice(2)}</h2>`; }
+    else if (line.startsWith("- ")) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${line.slice(2)}</li>`;
+    } else { closeList(); html += `<p>${line}</p>`; }
+  }
+  closeList();
+  return html;
+}
 
 $("report-btn").addEventListener("click", async () => {
   const out = $("report-out");
@@ -450,10 +471,7 @@ $("report-btn").addEventListener("click", async () => {
   try {
     const data = await api("/reports/generate");
     reportText = (data.report || "").trim();
-    out.innerHTML =
-      `<div class="msg warn">The backend currently builds this report from uploaded evidence only. ` +
-      `Calculation, compliance and conflict sections stay empty because /reports/generate does not receive them.</div>` +
-      `<pre class="report">${esc(reportText)}</pre>`;
+    out.innerHTML = `<div class="report-doc">${renderMarkdown(reportText)}</div>`;
     $("report-copy").disabled = !reportText;
     $("report-download").disabled = !reportText;
   } catch (error) { showError(out, error); }
