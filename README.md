@@ -34,6 +34,16 @@ The platform uses a modular, multi-agent architecture to support an ESG reportin
 | Data Validation | Pydantic |
 | API Testing | FastAPI Swagger UI |
 
+## Frontend
+
+Simple dashboard in `frontend/` (HTML, CSS, vanilla JS).
+
+Run from the project root:
+
+    uvicorn frontend.server:app --reload
+
+Open http://127.0.0.1:8000/ui/
+
 ## Architecture
 
 ```text
