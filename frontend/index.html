@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impactree ESG Intelligence Platform</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <strong>Impactree</strong>
+      <small>ESG Intelligence</small>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-section="dashboard" class="active">Dashboard</button>
+    <button data-section="upload">Document upload</button>
+    <button data-section="search">Evidence search</button>
+    <button data-section="emissions">Emissions</button>
+    <button data-section="compliance">Compliance checks</button>
+    <button data-section="verification">Verification</button>
+    <button data-section="report">Report generation</button>
+  </nav>
+  <div class="api-box">
+    <span id="api-dot" class="dot"></span>
+    <span id="api-text">Checking backend…</span>
+    <small id="api-base"></small>
+  </div>
+</aside>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="panel active">
+    <header><h1>Dashboard</h1><p>Live status from the FastAPI backend.</p></header>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Backend health</h2>
+        <button class="btn secondary" id="refresh-dashboard">Refresh</button>
+      </div>
+      <div id="health-out" class="out">Loading…</div>
+    </div>
+
+    <div class="card">
+      <h2>Registered agents</h2>
+      <div id="agents-out" class="out">Loading…</div>
+    </div>
+
+    <div class="card">
+      <h2>Recent execution logs</h2>
+      <div id="logs-out" class="out">Loading…</div>
+    </div>
+  </section>
+
+  <!-- UPLOAD -->
+  <section id="upload" class="panel">
+    <header><h1>Document upload</h1><p>Upload a PDF, XLSX or DOCX. The backend extracts evidence and indexes it for search.</p></header>
+    <div class="card">
+      <form id="upload-form">
+        <label for="upload-file">Choose a file</label>
+        <input type="file" id="upload-file" accept=".pdf,.xlsx,.docx" required>
+        <button class="btn" type="submit">Upload and process</button>
+      </form>
+      <div id="upload-out" class="out"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="search" class="panel">
+    <header><h1>ESG evidence search</h1><p>Search uploaded evidence, or map a questionnaire question to the best matching records.</p></header>
+
+    <div class="card">
+      <h2>Hybrid RAG search</h2>
+      <p class="hint">Endpoint: GET /rag/search</p>
+      <form id="rag-form" class="grid">
+        <div class="span2">
+          <label for="rag-question">Question</label>
+          <input type="text" id="rag-question" placeholder="e.g. Total water consumption" required>
+        </div>
+        <div>
+          <label for="rag-year">Year (optional)</label>
+          <input type="number" id="rag-year" min="1900" max="2100">
+        </div>
+        <div>
+          <label for="rag-facility">Facility (optional)</label>
+          <input type="text" id="rag-facility">
+        </div>
+        <div>
+          <label for="rag-topk">Results to return</label>
+          <input type="number" id="rag-topk" value="5" min="1" max="50">
+        </div>
+        <div class="end"><button class="btn" type="submit">Search evidence</button></div>
+      </form>
+      <div id="rag-out" class="out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Questionnaire mapping</h2>
+      <p class="hint">Endpoint: POST /questionnaire/map (requires an uploaded document)</p>
+      <form id="map-form">
+        <label for="map-question">ESG question</label>
+        <input type="text" id="map-question" placeholder="e.g. What was the water consumption in 2024?" required>
+        <button class="btn" type="submit">Map to evidence</button>
+      </form>
+      <div id="map-out" class="out"></div>
+    </div>
+  </section>
+
+  <!-- EMISSIONS -->
+  <section id="emissions" class="panel">
+    <header><h1>Emissions calculation</h1><p>Emissions = activity quantity × emission factor (kg CO2e per activity unit).</p></header>
+
+    <div class="tabs" id="em-tabs">
+      <button data-tab="em-manual" class="active">Enter factor manually</button>
+      <button data-tab="em-registered">Use registered factor</button>
+      <button data-tab="em-factors">Manage factors</button>
+    </div>
+
+    <!-- Manual -->
+    <div class="card tab active" id="em-manual">
+      <p class="hint">Endpoint: POST /calculations/emissions</p>
+      <form id="em-manual-form" class="grid">
+        <div>
+          <label for="m-scope">Scope</label>
+          <select id="m-scope">
+            <option>Scope 1</option><option>Scope 2</option><option>Scope 3</option>
+          </select>
+        </div>
+        <div id="m-method-wrap" hidden>
+          <label for="m-method">Scope 2 method</label>
+          <select id="m-method">
+            <option value="location-based">location-based</option>
+            <option value="market-based">market-based</option>
+          </select>
+        </div>
+        <div>
+          <label for="m-activity">Activity</label>
+          <input type="text" id="m-activity" placeholder="e.g. Diesel" required>
+        </div>
+        <div>
+          <label for="m-quantity">Quantity</label>
+          <input type="number" id="m-quantity" step="any" min="0" required>
+        </div>
+        <div>
+          <label for="m-unit">Activity unit</label>
+          <input type="text" id="m-unit" placeholder="e.g. litre" required>
+        </div>
+        <div>
+          <label for="m-year">Year (optional)</label>
+          <input type="number" id="m-year">
+        </div>
+        <div>
+          <label for="m-facility">Facility (optional)</label>
+          <input type="text" id="m-facility">
+        </div>
+        <div>
+          <label for="m-factor">Emission factor value</label>
+          <input type="number" id="m-factor" step="any" min="0" required>
+        </div>
+        <div>
+          <label>Factor unit (set automatically)</label>
+          <input type="text" id="m-factor-unit" readonly value="kg CO2e/…">
+        </div>
+        <div>
+          <label for="m-source">Source name</label>
+          <input type="text" id="m-source" required>
+        </div>
+        <div>
+          <label for="m-ref">Source reference</label>
+          <input type="text" id="m-ref" required>
+        </div>
+        <div>
+          <label for="m-version">Factor version</label>
+          <input type="text" id="m-version" required>
+        </div>
+        <div class="span2 end"><button class="btn" type="submit">Calculate emissions</button></div>
+      </form>
+      <div id="em-manual-out" class="out"></div>
+    </div>
+
+    <!-- Registered -->
+    <div class="card tab" id="em-registered">
+      <p class="hint">Endpoint: POST /calculations/emissions/registered. The backend picks the factor that covers the whole reporting period.</p>
+      <form id="em-reg-form" class="grid">
+        <div>
+          <label for="r-scope">Scope</label>
+          <select id="r-scope">
+            <option>Scope 1</option><option>Scope 2</option><option>Scope 3</option>
+          </select>
+        </div>
+        <div id="r-method-wrap" hidden>
+          <label for="r-method">Scope 2 method</label>
+          <select id="r-method">
+            <option value="location-based">location-based</option>
+            <option value="market-based">market-based</option>
+          </select>
+        </div>
+        <div>
+          <label for="r-activity">Activity</label>
+          <input type="text" id="r-activity" required>
+        </div>
+        <div>
+          <label for="r-quantity">Quantity</label>
+          <input type="number" id="r-quantity" step="any" min="0" required>
+        </div>
+        <div>
+          <label for="r-unit">Activity unit</label>
+          <input type="text" id="r-unit" required>
+        </div>
+        <div>
+          <label for="r-year">Year (optional)</label>
+          <input type="number" id="r-year">
+        </div>
+        <div>
+          <label for="r-facility">Facility (optional)</label>
+          <input type="text" id="r-facility">
+        </div>
+        <div>
+          <label for="r-period-type">Period type</label>
+          <select id="r-period-type">
+            <option value="calendar_year">calendar_year (e.g. 2024)</option>
+            <option value="financial_year">financial_year (e.g. 2024-25)</option>
+          </select>
+        </div>
+        <div>
+          <label for="r-period">Reporting period</label>
+          <input type="text" id="r-period" placeholder="2024" required>
+        </div>
+        <div class="span2 end"><button class="btn" type="submit">Calculate with registered factor</button></div>
+      </form>
+      <div id="em-reg-out" class="out"></div>
+    </div>
+
+    <!-- Factors -->
+    <div class="tab" id="em-factors">
+      <div class="card">
+        <div class="card-head">
+          <h2>Registered emission factors</h2>
+          <button class="btn secondary" id="factors-refresh">Load factors</button>
+        </div>
+        <p class="hint">Endpoint: GET /emission-factors</p>
+        <div id="factors-out" class="out"></div>
+      </div>
+
+      <div class="card">
+        <h2>Register a new factor</h2>
+        <p class="hint">Endpoint: POST /emission-factors. Verify values against an authoritative source before real reporting.</p>
+        <form id="factor-form" class="grid">
+          <div>
+            <label for="f-scope">Scope</label>
+            <select id="f-scope">
+              <option>Scope 1</option><option>Scope 2</option><option>Scope 3</option>
+            </select>
+          </div>
+          <div id="f-method-wrap" hidden>
+            <label for="f-method">Scope 2 method</label>
+            <select id="f-method">
+              <option value="location-based">location-based</option>
+              <option value="market-based">market-based</option>
+            </select>
+          </div>
+          <div>
+            <label for="f-activity">Activity</label>
+            <input type="text" id="f-activity" required>
+          </div>
+          <div>
+            <label for="f-value">Value</label>
+            <input type="number" id="f-value" step="any" min="0" required>
+          </div>
+          <div>
+            <label for="f-unit">Unit (must be kg CO2e/&lt;activity unit&gt;)</label>
+            <input type="text" id="f-unit" placeholder="kg CO2e/litre" required>
+          </div>
+          <div>
+            <label for="f-from">Valid from</label>
+            <input type="date" id="f-from" required>
+          </div>
+          <div>
+            <label for="f-to">Valid to</label>
+            <input type="date" id="f-to" required>
+          </div>
+          <div>
+            <label for="f-source">Source name</label>
+            <input type="text" id="f-source" required>
+          </div>
+          <div>
+            <label for="f-ref">Source reference</label>
+            <input type="text" id="f-ref" required>
+          </div>
+          <div>
+            <label for="f-version">Version</label>
+            <input type="text" id="f-version" required>
+          </div>
+          <div class="span2 end"><button class="btn" type="submit">Register factor</button></div>
+        </form>
+        <div id="factor-out" class="out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPLIANCE -->
+  <section id="compliance" class="panel">
+    <header><h1>Compliance checks</h1><p>Checks whether evidence exists for a disclosure question. Missing evidence is not treated as non-compliance.</p></header>
+    <div class="card">
+      <p class="hint">Endpoint: POST /compliance/check (requires an uploaded document)</p>
+      <form id="comp-form">
+        <label for="comp-question">Disclosure question</label>
+        <input type="text" id="comp-question" placeholder="e.g. Does the company report renewable electricity use?" required>
+        <button class="btn" type="submit">Run compliance check</button>
+      </form>
+      <div id="comp-out" class="out"></div>
+    </div>
+  </section>
+
+  <!-- VERIFICATION -->
+  <section id="verification" class="panel">
+    <header><h1>Verification</h1><p>Finds conflicting values for the same metric, year, facility and unit across uploaded evidence.</p></header>
+    <div class="card">
+      <p class="hint">Endpoint: POST /verification/check (requires an uploaded document)</p>
+      <button class="btn" id="verify-btn">Run verification</button>
+      <div id="verify-out" class="out"></div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="report" class="panel">
+    <header><h1>Report generation</h1><p>Generates the ESG report from the evidence currently held by the backend.</p></header>
+    <div class="card">
+      <p class="hint">Endpoint: GET /reports/generate</p>
+      <div class="row">
+        <button class="btn" id="report-btn">Generate report</button>
+        <button class="btn secondary" id="report-copy" disabled>Copy text</button>
+        <button class="btn secondary" id="report-download" disabled>Download .md</button>
+      </div>
+      <div id="report-out" class="out"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
